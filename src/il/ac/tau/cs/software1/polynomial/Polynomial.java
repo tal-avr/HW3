@@ -5,13 +5,14 @@ package il.ac.tau.cs.software1.polynomial;
  */
 public class Polynomial {
 
-	// TODO (Question 1): add the field(s) that represent the polynomial. Use arrays only.
+	private double[] coefficients; 
 
 	/*
 	 * Creates the zero polynomial: p(x) = 0 for every x.
 	 */
 	public Polynomial() {
 		// TODO (Question 1): implement
+		this.coefficients = new double[] {0.0};
 	}
 
 	/*
@@ -22,7 +23,11 @@ public class Polynomial {
 	 * @post: later changes to the given array do not change this polynomial
 	 */
 	public Polynomial(double[] coefficients) {
-		// TODO (Question 1): implement
+		int n = coefficients.length;
+		this.coefficients = new double[n];
+		for (int i = 0; i < n; i++) {
+			this.coefficients[i] = coefficients[i];
+		}
 	}
 
 	/*
@@ -30,7 +35,12 @@ public class Polynomial {
 	 * The degree of the zero polynomial is 0.
 	 */
 	public int getDegree() {
-		// TODO (Question 1): implement
+		int n = coefficients.length;
+		for (int i = n-1; i >= 0; i--) {
+			if (coefficients[i] != 0) {
+				return i;
+			}
+		}
 		return 0;
 	}
 
@@ -41,7 +51,7 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public double getCoefficient(int n) {
-		// TODO (Question 1): implement
+		if (n < coefficients.length) {return coefficients[n];}
 		return 0.0;
 	}
 
@@ -52,7 +62,16 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public void setCoefficient(int n, double c) {
-		// TODO (Question 2): implement
+		int m = this.coefficients.length;
+		if (c == 0.0 && n >= m) {return;}
+		if (n >= m) {
+			double[] newCoefficients = new double[n+1];
+			for (int i = 0; i < m; i++) {
+				newCoefficients[i] = this.coefficients[i];
+			}
+			this.coefficients = newCoefficients;
+		}
+		this.coefficients[n] = c;
 	}
 
 	/*
@@ -61,8 +80,12 @@ public class Polynomial {
 	 * @post: this polynomial and the given polynomial are not changed
 	 */
 	public Polynomial adds(Polynomial polynomial) {
-		// TODO (Question 3): implement
-		return null;
+		int maxDegree = Math.max(this.getDegree(), polynomial.getDegree());
+		double[] newCoefficients = new double[maxDegree + 1];
+		for (int i = 0; i <= maxDegree; i++) {
+			newCoefficients[i] = this.getCoefficient(i) + polynomial.getCoefficient(i);
+		}
+		return new Polynomial(newCoefficients);
 	}
 
 	/*
@@ -71,16 +94,26 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial multiply(double a) {
-		// TODO (Question 3): implement
-		return null;
+		if (a == 0.0) {return new Polynomial();}
+		int deg = this.getDegree();
+		double[] newCoefficients = new double[deg + 1];
+		for (int i = 0; i <= deg; i++) {
+			newCoefficients[i] = this.getCoefficient(i) * a;
+		}
+		return new Polynomial(newCoefficients);
 	}
 
 	/*
 	 * Returns the value of this polynomial for the given x.
 	 */
 	public double computePolynomial(double x) {
-		// TODO (Question 4): implement
-		return 0.0;
+		if (x == 0.0) {return this.getCoefficient(0);}
+		int deg = this.getDegree();
+		double res = 0.0;
+		for (int i = 0; i <= deg; i++) {
+			res += this.getCoefficient(i) * Math.pow(x, i);
+		}
+		return res;
 	}
 
 	/*
@@ -92,7 +125,13 @@ public class Polynomial {
 	 */
 	public Polynomial getFirstDerivation() {
 		// TODO (Question 5): implement
-		return null;
+		int deg = this.getDegree();
+		if (deg == 0) {return new Polynomial();}
+		double[] newCoefficients = new double[deg];
+		for (int i = 0; i < deg; i++) {
+			newCoefficients[i] = this.getCoefficient(i+1) * (i+1);
+		}
+		return new Polynomial(newCoefficients);
 	}
 
 	/*
@@ -101,7 +140,9 @@ public class Polynomial {
 	 * is 0, and the value of the second derivative at x is not 0.
 	 */
 	public boolean isExtrema(double x) {
-		// TODO (Question 6): implement
-		return false;
+		Polynomial firstDerivative = this.getFirstDerivation();
+		double a = firstDerivative.computePolynomial(x);
+		double b = firstDerivative.getFirstDerivation().computePolynomial(x);
+		return a == 0.0 && b != 0.0;
 	}
 }
